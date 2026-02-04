@@ -1,6 +1,7 @@
 import { html } from 'lit-html';
 import type { AppState } from '../state';
-import { addTen, undoLast } from '../state';
+import { addTen, setGoal, undoLast } from '../state';
+import { showConfirmModal } from '../ui/modal';
 
 const CELEBRATION_MESSAGES = [
   'Nice work!',
@@ -157,6 +158,19 @@ export const renderToday = (state: AppState) => {
             const crossedGoal = totalBefore < state.dailyGoal && totalAfter >= state.dailyGoal;
             if (crossedGoal) {
               scheduleGoalCelebration();
+
+              if (state.dailyGoal < 1000 && state.derived.currentStreak >= 7) {
+                window.setTimeout(() => {
+                  showConfirmModal({
+                    title: 'Crushing it!',
+                    message: `You've hit your daily goal for ${state.derived.currentStreak} days in a row! Want to level up?`,
+                    confirmText: `Set Goal to ${state.dailyGoal + 10}`,
+                    cancelText: 'Keep Current',
+                    onConfirm: () => setGoal(state.dailyGoal + 10),
+                    onCancel: () => {}
+                  });
+                }, 2000);
+              }
             } else {
               scheduleCelebration();
             }
